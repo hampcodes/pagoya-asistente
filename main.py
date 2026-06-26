@@ -27,6 +27,9 @@ USA_POSTGRES = bool(DATABASE_URL)
 if USA_POSTGRES:
     import psycopg2
 
+# Ruta del archivo SQLite: SIEMPRE en la carpeta del backend (sin importar desde dónde se ejecute uvicorn)
+DB_SQLITE = os.path.join(os.path.dirname(__file__), "caso_demo_pagoya.db")
+
 #client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
 client = OpenAI(base_url="https://ollama.com/v1", api_key=os.environ.get("OLLAMA_API_KEY"))
 #MODELO = "gpt-4o-mini"
@@ -40,7 +43,7 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], all
 def conectar():
     if USA_POSTGRES:
         return psycopg2.connect(DATABASE_URL)
-    return sqlite3.connect("caso_demo_pagoya.db")
+    return sqlite3.connect(DB_SQLITE)
 
 def consultar(sql, datos=()):
     # Las consultas se escriben con "?" (estilo SQLite). Postgres usa "%s",

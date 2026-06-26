@@ -25,18 +25,25 @@ incluyen los datos para un gráfico de gasto por categoría.
 
 ## Tabla de contenido
 
-1. [Características](#características)
-2. [Estructura](#estructura)
-3. [Requisitos](#requisitos)
-4. [Ejecutar en local](#ejecutar-en-local)
-5. [Variables de entorno](#variables-de-entorno)
-6. [Cómo funciona](#cómo-funciona)
-7. [Preguntas que entiende el asistente](#preguntas-que-entiende-el-asistente)
-8. [Endpoints de la API](#endpoints-de-la-api)
-9. [Usuarios de prueba](#usuarios-de-prueba)
-10. [Base de datos](#base-de-datos)
-11. [Despliegue en Render](#despliegue-en-render)
-12. [Frontend](#frontend)
+1. [Arquitectura](#arquitectura)
+2. [Características](#características)
+3. [Estructura](#estructura)
+4. [Requisitos](#requisitos)
+5. [Ejecutar en local](#ejecutar-en-local)
+6. [Variables de entorno](#variables-de-entorno)
+7. [Cómo funciona](#cómo-funciona)
+8. [Preguntas que entiende el asistente](#preguntas-que-entiende-el-asistente)
+9. [Endpoints de la API](#endpoints-de-la-api)
+10. [Usuarios de prueba](#usuarios-de-prueba)
+11. [Base de datos](#base-de-datos)
+12. [Despliegue en Render](#despliegue-en-render)
+13. [Frontend](#frontend)
+
+---
+
+## Arquitectura
+
+![Arquitectura del sistema](img/arquitectura.png)
 
 ---
 
