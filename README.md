@@ -16,7 +16,10 @@ incluyen los datos para un gráfico de gasto por categoría.
 
 **Autor:** Henry Antonio Mendoza Puerta
 
-**API en producción:** https://pagoya-backend.onrender.com — documentación: https://pagoya-backend.onrender.com/docs
+**Demo en vivo:**
+
+- Aplicación (frontend): https://pagoya-app.netlify.app
+- API (backend): https://pagoya-backend.onrender.com — documentación: https://pagoya-backend.onrender.com/docs
 
 ---
 
