@@ -1,0 +1,34 @@
+# ============================================================
+#  Render Blueprint  -  Pago Ya (backend FastAPI + PostgreSQL)
+#
+#  Crea DOS cosas de una sola vez:
+#    1) una base de datos PostgreSQL (gratis, persistente)
+#    2) el Web Service (la API de FastAPI)
+#
+#  Este archivo va en la RAIZ del repo (subes la carpeta "backend" como repo).
+#  En Render:  New +  ->  Blueprint  ->  conecta tu repo (Render lee este archivo).
+#  Los datos de ejemplo se cargan solos al arrancar (ver inicializar_db en main.py).
+# ============================================================
+databases:
+  - name: pagoya-db
+    plan: free                       # PostgreSQL gratis
+    databaseName: pagoya
+    user: pagoya
+
+services:
+  - type: web
+    name: pagoya-backend
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: DATABASE_URL            # Render la conecta automaticamente desde la base de arriba
+        fromDatabase:
+          name: pagoya-db
+          property: connectionString
+      - key: OLLAMA_API_KEY          # tu clave (Ollama Cloud). Se ingresa en el panel de Render.
+        sync: false
+      # Si usas OpenAI en vez de Ollama, agrega tambien:
+      # - key: OPENAI_API_KEY
+      #     sync: false

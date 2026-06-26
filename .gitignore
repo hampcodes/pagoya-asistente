@@ -1,0 +1,14 @@
+# NO subir a GitHub
+
+# Clave secreta (OLLAMA_API_KEY / OPENAI_API_KEY)
+.env
+
+# Base SQLite local (se crea sola al arrancar)
+*.db
+
+# Entorno virtual y cache de Python
+venv/
+__pycache__/
+*.pyc
+
+.DS_Store
