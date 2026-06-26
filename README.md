@@ -16,6 +16,8 @@ incluyen los datos para un gráfico de gasto por categoría.
 
 **Autor:** Henry Antonio Mendoza Puerta
 
+**API en producción:** https://pagoya-backend.onrender.com — documentación: https://pagoya-backend.onrender.com/docs
+
 ---
 
 ## Tabla de contenido
@@ -125,9 +127,14 @@ El asistente atiende estas cuatro intenciones. Entiende variantes; no hace falta
 
 | Función | Qué hace | Ejemplos de preguntas |
 |---------|----------|-----------------------|
-| `mi_total` | Suma todo lo que ha gastado | "¿cuánto gasté en total?" · "mi total" · "cuánto llevo gastado" |
-| `por_categoria` | Gasto agrupado por categoría (genera el gráfico) | "mi gasto por categoría" · "¿en qué gasto más?" · "¿dónde puedo ahorrar?" |
-| `ultimos_gastos` | Sus movimientos más recientes | "mis últimos gastos" · "¿qué compré últimamente?" |
+| `mi_total` | Suma todo lo que ha gastado | "¿cuánto gasté en total?" · "mi total" |
+| `gasto_promedio` | El promedio de sus gastos | "mi promedio" · "cuánto gasto en promedio" |
+| `por_categoria` | Gasto por categoría (gráfico) | "mi gasto por categoría" · "¿en qué gasto más?" |
+| `gasto_por_mes` | Gasto por mes (gráfico) | "mi gasto por mes" · "gasto mensual" |
+| `gasto_de_categoria` | Gasto de una sola categoría, mes a mes (gráfico) | "cuánto gasté en comida" · "gráfico de salud" |
+| `gastos_mayores` | Sus gastos más grandes (ranking) | "mis gastos más grandes" · "ranking de mis gastos" |
+| `ultimos_gastos` | Sus movimientos más recientes | "mis últimos gastos" · "¿qué compré?" |
+| `buscar` | Busca gastos por una palabra | "busca pasaje" · "gastos que digan mensual" |
 | `registrar_gasto` | Anota un gasto nuevo (con la fecha de hoy) | "registra 50 en comida" · "anota 30 en ocio" |
 
 ---

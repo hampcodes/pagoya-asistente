@@ -121,7 +121,7 @@ def login(d: Login):
 
 
 # ============================================================
-#  LAS 4 FUNCIONES DEL ASISTENTE (sobre los gastos del usuario)
+#  LAS FUNCIONES DEL ASISTENTE (sobre los gastos del usuario)
 # ============================================================
 def mi_total(usuario_id):
     return consultar("SELECT SUM(monto) FROM gastos WHERE usuario_id = ?", (usuario_id,))
@@ -147,13 +147,45 @@ def registrar_gasto(usuario_id, categoria, monto):
               (usuario_id, cat[0][0], hoy, monto))
     return f"Gasto de {monto} registrado en {categoria}."
 
+def gasto_promedio(usuario_id):
+    return consultar("SELECT AVG(monto) FROM gastos WHERE usuario_id = ?", (usuario_id,))
+
+def gastos_mayores(usuario_id):
+    # ranking: sus 5 gastos mas grandes
+    return consultar("""SELECT c.nombre, g.monto
+                        FROM gastos g JOIN categorias c ON g.categoria_id = c.id
+                        WHERE g.usuario_id = ? ORDER BY g.monto DESC LIMIT 5""", (usuario_id,))
+
+def buscar(usuario_id, palabra):
+    return consultar("""SELECT c.nombre, g.monto, g.descripcion
+                        FROM gastos g JOIN categorias c ON g.categoria_id = c.id
+                        WHERE g.usuario_id = ? AND LOWER(g.descripcion) LIKE LOWER(?)""",
+                     (usuario_id, '%' + palabra + '%'))
+
+def gasto_por_mes(usuario_id):
+    # substr(fecha,1,7) = "AAAA-MM"; funciona en SQLite y Postgres (la fecha es texto)
+    return consultar("""SELECT substr(fecha, 1, 7) AS mes, SUM(monto)
+                        FROM gastos WHERE usuario_id = ? GROUP BY mes ORDER BY mes""", (usuario_id,))
+
+def gasto_de_categoria(usuario_id, categoria):
+    # gasto de UNA categoria, mes a mes (para pintar su grafico)
+    return consultar("""SELECT substr(g.fecha, 1, 7) AS mes, SUM(g.monto)
+                        FROM gastos g JOIN categorias c ON g.categoria_id = c.id
+                        WHERE g.usuario_id = ? AND LOWER(c.nombre) LIKE LOWER(?)
+                        GROUP BY mes ORDER BY mes""", (usuario_id, '%' + categoria + '%'))
+
 
 # Instrucciones para la IA (texto multilinea, sin \n)
 INSTRUCCIONES = """Eres un asistente de gastos. Elige UNA opcion y responde SOLO con su JSON, sin texto extra.
 
 mi_total = cuanto gasto en total. Ejemplos: "cuanto gaste", "mi total". JSON: {"funcion": "mi_total"}
+gasto_promedio = el promedio de sus gastos. Ejemplos: "mi promedio", "cuanto gasto en promedio". JSON: {"funcion": "gasto_promedio"}
 por_categoria = cuanto gasta en cada categoria. Ejemplos: "mi gasto por categoria", "en que gasto mas". JSON: {"funcion": "por_categoria"}
+gasto_por_mes = cuanto gasta en cada mes. Ejemplos: "mi gasto por mes", "gasto mensual". JSON: {"funcion": "gasto_por_mes"}
+gasto_de_categoria = el gasto de UNA categoria, mes a mes. Ejemplos: "cuanto gaste en comida", "grafico de salud". JSON: {"funcion": "gasto_de_categoria", "categoria": "NOMBRE"}
+gastos_mayores = sus gastos mas grandes (ranking). Ejemplos: "mis gastos mas grandes", "ranking de mis gastos". JSON: {"funcion": "gastos_mayores"}
 ultimos_gastos = sus gastos mas recientes. Ejemplos: "mis ultimos gastos", "que compre". JSON: {"funcion": "ultimos_gastos"}
+buscar = busca gastos por una palabra. Ejemplos: "busca pasaje", "gastos que digan mensual". JSON: {"funcion": "buscar", "palabra": "TEXTO"}
 registrar_gasto = anota un gasto nuevo. Ejemplo: "registra 50 en comida". JSON: {"funcion": "registrar_gasto", "categoria": "NOMBRE", "monto": NUMERO}
 
 Pregunta: """
@@ -177,22 +209,44 @@ def preguntar(p: Pregunta):
         funcion = datos["funcion"]
         if funcion == "registrar_gasto":
             resultado = registrar_gasto(p.usuario_id, datos["categoria"], datos["monto"])
+        elif funcion == "buscar":
+            resultado = buscar(p.usuario_id, datos["palabra"])
+        elif funcion == "gasto_de_categoria":
+            resultado = gasto_de_categoria(p.usuario_id, datos["categoria"])
         elif funcion == "por_categoria":
             resultado = por_categoria(p.usuario_id)
+        elif funcion == "gasto_por_mes":
+            resultado = gasto_por_mes(p.usuario_id)
+        elif funcion == "gasto_promedio":
+            resultado = gasto_promedio(p.usuario_id)
+        elif funcion == "gastos_mayores":
+            resultado = gastos_mayores(p.usuario_id)
         elif funcion == "ultimos_gastos":
             resultado = ultimos_gastos(p.usuario_id)
         else:
             resultado = mi_total(p.usuario_id)
     except Exception as error:
-        return {"respuesta": f"No entendi la peticion. {error}"}
+        return {"respuesta": f"No entendi la peticion. {error}", "grafico": None}
 
-    # 3) La IA redacta la respuesta en una frase
+    # 3) Si la funcion es de grafico, preparamos los datos (titulo, labels y valores)
+    grafico = None
+    if funcion == "por_categoria":
+        grafico = {"titulo": "Gasto por categoría",
+                   "labels": [f[0] for f in resultado], "valores": [f[1] for f in resultado]}
+    elif funcion == "gasto_por_mes":
+        grafico = {"titulo": "Gasto por mes",
+                   "labels": [f[0] for f in resultado], "valores": [f[1] for f in resultado]}
+    elif funcion == "gasto_de_categoria":
+        grafico = {"titulo": "Gasto en " + datos["categoria"],
+                   "labels": [f[0] for f in resultado], "valores": [f[1] for f in resultado]}
+
+    # 4) La IA redacta la respuesta en una frase
     try:
         respuesta = preguntar_ia(f"Pregunta: {p.texto}. Datos: {resultado}. "
                                  "Responde en una frase corta y clara en espanol.")
     except Exception:
         respuesta = str(resultado)
-    return {"respuesta": respuesta}
+    return {"respuesta": respuesta, "grafico": grafico}
 
 
 # El grafico (gasto por categoria) se muestra siempre y se actualiza tras cada operacion
